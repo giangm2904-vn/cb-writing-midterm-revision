@@ -1,5 +1,12 @@
 // Nội dung câu hỏi, đáp án và ghi chú. Sửa chữ trong dấu ngoặc kép là được.
 const QUIZ = {
+ "review": {
+  "Format": "phần format bài thi IELTS Writing (câu 1–8)",
+  "Dynamic 01": "Dynamic 01 worksheet",
+  "Dynamic 02": "Dynamic 02 worksheet",
+  "Cause–Effect": "Cause–Effect worksheet",
+  "Cause–Solution": "Cause–Solution worksheet (Unit 20: Tourism)"
+ },
  "title": "Writing Midterm Revision",
  "charts": {
   "c1": {
@@ -200,8 +207,12 @@ const QUIZ = {
       "4"
      ],
      "a": 1,
-     "why": "IELTS Writing has 2 tasks: Task 1 and Task 2. You must do both.",
-     "no": {},
+     "why": "IELTS Writing có 2 task: Task 1 và Task 2. Em phải làm cả hai.",
+     "no": {
+      "0": "Bài thi có 2 task, không phải 1.",
+      "2": "Bài thi chỉ có 2 task.",
+      "3": "Bài thi chỉ có 2 task."
+     },
      "fix": true
     },
     {
@@ -217,9 +228,11 @@ const QUIZ = {
       "90 minutes"
      ],
      "a": 2,
-     "why": "You have 60 minutes for both tasks together.",
+     "why": "Em có tổng cộng 60 phút cho cả 2 task.",
      "no": {
-      "0": "40 minutes is the time for Task 2 only."
+      "0": "40 phút chỉ là thời gian nên dành cho Task 2.",
+      "1": "Tổng thời gian là 60 phút.",
+      "3": "Tổng thời gian là 60 phút."
      },
      "fix": true
     },
@@ -236,11 +249,11 @@ const QUIZ = {
       "Task 1: 15 minutes – Task 2: 45 minutes"
      ],
      "a": 0,
-     "why": "Task 2 is longer and gives more marks, so it needs more time: 20 + 40 = 60 minutes.",
+     "why": "Task 2 dài hơn và nhiều điểm hơn nên cần nhiều thời gian hơn: 20 + 40 = 60 phút.",
      "no": {
-      "1": "Task 2 needs more time than Task 1.",
-      "2": "This is the wrong way round.",
-      "3": "15 minutes is too short for Task 1."
+      "1": "Task 2 cần nhiều thời gian hơn Task 1.",
+      "2": "Bị ngược: 40 phút là cho Task 2.",
+      "3": "15 phút là quá ít cho Task 1."
      },
      "fix": false
     },
@@ -254,8 +267,8 @@ const QUIZ = {
       "150",
       "150 words"
      ],
-     "why": "Task 1 = at least 150 words.",
-     "tip": "250 words is for Task 2.",
+     "why": "Task 1 cần viết tối thiểu 150 từ.",
+     "tip": "250 từ là của Task 2.",
      "comma": false
     },
     {
@@ -268,8 +281,8 @@ const QUIZ = {
       "250",
       "250 words"
      ],
-     "why": "Task 2 = at least 250 words.",
-     "tip": "150 words is for Task 1.",
+     "why": "Task 2 cần viết tối thiểu 250 từ.",
+     "tip": "150 từ là của Task 1.",
      "comma": false
     },
     {
@@ -285,7 +298,7 @@ const QUIZ = {
       "The figure did not change."
      ],
      "a": 3,
-     "why": "Do not use short forms in IELTS Writing. Write the full form: did not.",
+     "why": "Không viết tắt trong IELTS Writing. Phải viết đầy đủ: did not.",
      "no": {
       "0": "It’s → It is",
       "1": "didn’t → did not",
@@ -306,11 +319,11 @@ const QUIZ = {
       "Introduction – Overview – Body 1 – Conclusion"
      ],
      "a": 1,
-     "why": "Task 1 = Introduction, Overview, Body 1, Body 2. The Overview gives the main trends.",
+     "why": "Task 1 gồm Introduction, Overview, Body 1, Body 2. Overview nêu các xu hướng chính.",
      "no": {
-      "0": "This is the structure for Task 2.",
-      "2": "The Introduction comes first, and Task 1 does not need a Conclusion.",
-      "3": "Task 1 needs Body 2, not a Conclusion."
+      "0": "Đây là bố cục của Task 2.",
+      "2": "Introduction phải đứng đầu, và Task 1 không cần Conclusion.",
+      "3": "Task 1 cần Body 2, không cần Conclusion."
      },
      "fix": false
     },
@@ -327,11 +340,11 @@ const QUIZ = {
       "Overview – Body 1 – Body 2 – Conclusion"
      ],
      "a": 2,
-     "why": "Task 2 = Introduction, Body 1, Body 2, Conclusion.",
+     "why": "Task 2 gồm Introduction, Body 1, Body 2, Conclusion.",
      "no": {
-      "0": "This is the structure for Task 1.",
-      "1": "The Conclusion must be the last paragraph.",
-      "3": "Task 2 starts with an Introduction, not an Overview."
+      "0": "Đây là bố cục của Task 1.",
+      "1": "Conclusion phải là đoạn cuối cùng.",
+      "3": "Task 2 mở đầu bằng Introduction, không có Overview."
      },
      "fix": false
     }
@@ -353,11 +366,11 @@ const QUIZ = {
       "was rise sharply"
      ],
      "a": 0,
-     "why": "verb + adverb: rose sharply.",
+     "why": "Động từ + trạng từ (verb + adverb): rose sharply.",
      "no": {
-      "1": "“sharp” is an adjective. After a verb, use an adverb: sharply.",
-      "2": "An adjective cannot go before a verb here.",
-      "3": "Do not use “was” with rise. The past of rise is rose."
+      "1": "“sharp” là tính từ. Sau động từ phải dùng trạng từ: sharply.",
+      "2": "Tính từ không đứng trước động từ để bổ nghĩa cho nó.",
+      "3": "Không dùng “was” với rise. Quá khứ của rise là rose."
      },
      "fix": false
     },
@@ -370,8 +383,8 @@ const QUIZ = {
      "acc": [
       "peak"
      ],
-     "why": "reach a peak of + number = get to the highest point.",
-     "tip": "The lowest point is “a low”.",
+     "why": "reach a peak of + số = đạt mức cao nhất.",
+     "tip": "Mức thấp nhất là “a low”.",
      "comma": false
     },
     {
@@ -387,11 +400,11 @@ const QUIZ = {
       "slight rise"
      ],
      "a": 3,
-     "why": "a + adjective + noun: a slight rise.",
+     "why": "a + tính từ + danh từ: a slight rise.",
      "no": {
-      "0": "“slightly” is an adverb. Before a noun, use an adjective: slight.",
-      "1": "“rose” is a verb. After “a” we need a noun: rise.",
-      "2": "adverb + verb cannot follow “there was a”."
+      "0": "“slightly” là trạng từ. Trước danh từ phải dùng tính từ: slight.",
+      "1": "“rose” là động từ. Sau “a” cần danh từ: rise.",
+      "2": "Sau “there was a” không dùng trạng từ + động từ."
      },
      "fix": false
     },
@@ -404,8 +417,8 @@ const QUIZ = {
      "acc": [
       "low"
      ],
-     "why": "hit a low of + number = fall to the lowest point.",
-     "tip": "The highest point is “a peak”.",
+     "why": "hit a low of + số = chạm mức thấp nhất.",
+     "tip": "Mức cao nhất là “a peak”.",
      "comma": false
     },
     {
@@ -418,7 +431,7 @@ const QUIZ = {
       "rising"
      ],
      "why": "After + V-ing: After rising.",
-     "tip": "Do not write “After rose” or “After rise”.",
+     "tip": "Không viết “After rose” hay “After rise”.",
      "comma": false
     },
     {
@@ -434,11 +447,11 @@ const QUIZ = {
       "sharply dropping"
      ],
      "a": 1,
-     "why": "followed by + noun phrase: a sharp drop.",
+     "why": "followed by + cụm danh từ: a sharp drop.",
      "no": {
-      "0": "“dropped” is a verb. We need a noun.",
-      "2": "“it dropped” is a clause. We need a noun.",
-      "3": "Use a noun with an adjective: a sharp drop."
+      "0": "“dropped” là động từ, ở đây cần danh từ.",
+      "2": "“it dropped” là một mệnh đề, ở đây cần danh từ.",
+      "3": "Cần tính từ + danh từ: a sharp drop."
      },
      "fix": false
     },
@@ -454,8 +467,8 @@ const QUIZ = {
       "The number of visitors rose to 200 in 2019 before it dropped to 80 in 2021.",
       "The number of visitors rose to 200 in 2019 before it fell to 80 in 2021."
      ],
-     "why": "before + V-ing (before dropping), or before + S + V (before it dropped). Write in time order: 2019 first, then 2021.",
-     "tip": "Do not write “before dropped”: the verb has no subject.",
+     "why": "before + V-ing (before dropping) hoặc before + S + V (before it dropped). Viết theo thứ tự thời gian: 2019 trước, 2021 sau.",
+     "tip": "Không viết “before dropped” vì động từ này không có chủ ngữ.",
      "comma": false
     },
     {
@@ -471,11 +484,11 @@ const QUIZ = {
       "The given graph illustrates how much people visited the Mind Space library between 2015 and 2023, with future forecasts to 2027."
      ],
      "a": 2,
-     "why": "Paraphrase the question: shows → illustrates; the number of visitors → how many people visited; from … to → between … and.",
+     "why": "Phải paraphrase đề bài: shows → illustrates; the number of visitors → how many people visited; from … to → between … and.",
      "no": {
-      "0": "This copies the question.",
-      "1": "The graph illustrates (-s); between 2015 and 2023.",
-      "3": "People are countable, so use “how many”."
+      "0": "Câu này chép nguyên đề bài.",
+      "1": "Phải là The graph illustrates (có -s), và between 2015 and 2023.",
+      "3": "People đếm được nên dùng “how many”."
      },
      "fix": false
     },
@@ -489,8 +502,8 @@ const QUIZ = {
       "The number of visitors is predicted to rise to 160 by 2027.",
       "The number of visitors is predicted to rise to 160 in 2027."
      ],
-     "why": "Future: S + is predicted + to + V. Use “rise to” before the final number.",
-     "tip": "Do not write “is predicted rise” or “rise 160”.",
+     "why": "Dự đoán tương lai: S + is predicted + to + V. Trước số liệu cuối dùng “rise to”.",
+     "tip": "Không viết “is predicted rise” hay “rise 160”.",
      "comma": false
     },
     {
@@ -506,11 +519,11 @@ const QUIZ = {
       "reached"
      ],
      "a": 0,
-     "why": "It is forecast that + S + will + V.",
+     "why": "It is forecast that + S + will + V nguyên mẫu.",
      "no": {
-      "1": "After “will”, use the base verb: reach.",
-      "2": "“to reach” needs the other structure: S + is forecast + to reach.",
-      "3": "2027 is a prediction, so do not use the past."
+      "1": "Sau “will” dùng động từ nguyên mẫu: reach.",
+      "2": "“to reach” đi với cấu trúc khác: S + is forecast + to reach.",
+      "3": "2027 là dự đoán nên không dùng quá khứ."
      },
      "fix": false
     }
@@ -532,11 +545,11 @@ const QUIZ = {
       "the percent of students"
      ],
      "a": 1,
-     "why": "the amount of + uncountable noun: paper.",
+     "why": "the amount of + danh từ không đếm được: paper.",
      "no": {
-      "0": "Students are countable: the number of students.",
-      "2": "Money is uncountable: the amount of money.",
-      "3": "the percentage of students"
+      "0": "Students đếm được: the number of students.",
+      "2": "Money không đếm được: the amount of money.",
+      "3": "Phải viết: the percentage of students."
      },
      "fix": false
     },
@@ -549,8 +562,8 @@ const QUIZ = {
      "acc": [
       "fluctuated"
      ],
-     "why": "fluctuate = go up and down many times. Use the past: fluctuated.",
-     "tip": "Do not forget -ed for past data.",
+     "why": "fluctuate = dao động, lên xuống nhiều lần. Số liệu quá khứ nên viết fluctuated.",
+     "tip": "Đừng quên -ed khi viết về quá khứ.",
      "comma": false
     },
     {
@@ -566,11 +579,11 @@ const QUIZ = {
       "The percentage of car users, which fell steadily, reached 15% in 2024."
      ],
      "a": 3,
-     "why": "noun phrase + , which + V, … One clause has one main verb.",
+     "why": "Cụm danh từ + , which + V, … Mỗi mệnh đề chỉ có một động từ chính.",
      "no": {
-      "0": "Double Verb mistake: fell … reached (S V V).",
-      "1": "Do not use “that” after a comma. Use “which”.",
-      "2": "“which” is already the subject, so delete “it”."
+      "0": "Lỗi Double Verb: fell … reached (S V V).",
+      "1": "Sau dấu phẩy không dùng “that”, phải dùng “which”.",
+      "2": "“which” đã là chủ ngữ rồi nên phải bỏ “it”."
      },
      "fix": false
     },
@@ -587,11 +600,11 @@ const QUIZ = {
       "they"
      ],
      "a": 0,
-     "why": "Tourists are people, so use who.",
+     "why": "Tourists là người nên dùng who.",
      "no": {
-      "1": "“which” is for things.",
-      "2": "Do not use “that” after a comma.",
-      "3": "“they” makes a second main clause. We need a relative word."
+      "1": "“which” dùng cho vật.",
+      "2": "Sau dấu phẩy không dùng “that”.",
+      "3": "“they” tạo thêm một mệnh đề chính. Ở đây cần đại từ quan hệ."
      },
      "fix": false
     },
@@ -607,8 +620,8 @@ const QUIZ = {
       "The percentage of car users decreased from 30% in 2020 to 15% in 2024.",
       "The percentage of car users declined from 30% in 2020 to 15% in 2024."
      ],
-     "why": "2020–2024 is in the past, so use the past simple: fall → fell.",
-     "tip": "“falled” is not a word.",
+     "why": "2020–2024 là quá khứ nên dùng thì quá khứ đơn: fall → fell.",
+     "tip": "Không có từ “falled”.",
      "comma": false
     },
     {
@@ -621,8 +634,8 @@ const QUIZ = {
       "The percentage of bus users, which rose steadily, was always the highest.",
       "The percentage of bus users, which was always the highest, rose steadily."
      ],
-     "why": "Put “, which + V” right after the noun phrase. Use two commas and delete “It”.",
-     "tip": "Do not put “which” after the verb: “rose steadily, which …” is wrong here.",
+     "why": "Đặt “, which + V” ngay sau cụm danh từ mà nó thay thế. Cần 2 dấu phẩy và phải bỏ “It”.",
+     "tip": "Không đặt “which” sau động từ: “rose steadily, which …” là sai ở đây.",
      "comma": true
     },
     {
@@ -638,11 +651,11 @@ const QUIZ = {
       "Overall, there was an increase in the percentage of people using all four types of transport."
      ],
      "a": 2,
-     "why": "Pattern 2: some groups go up and the others go down. Use “while the opposite was true for …”.",
+     "why": "Pattern 2: có nhóm tăng, có nhóm giảm. Dùng “while the opposite was true for …”.",
      "no": {
-      "0": "No detailed numbers in the overview.",
-      "1": "Start an overview with “Overall”, not “In conclusion”.",
-      "3": "Only bus and bike went up. Car and walking went down."
+      "0": "Overview không ghi số liệu chi tiết.",
+      "1": "Overview mở đầu bằng “Overall”, không dùng “In conclusion”.",
+      "3": "Chỉ có bus và bike tăng. Car và walking giảm."
      },
      "fix": false
     },
@@ -659,11 +672,11 @@ const QUIZ = {
       "remaining"
      ],
      "a": 0,
-     "why": "The Speaking line is above the Writing line in 2022, so use generally.",
+     "why": "Năm 2022, đường Speaking nằm trên đường Writing, nên dùng generally (nhìn chung).",
      "no": {
-      "1": "Use “always” only if no other line crosses it.",
-      "2": "Writing was the highest in four of the five years.",
-      "3": "“remaining” means “the other”: the remaining clubs."
+      "1": "Chỉ dùng “always” khi không có đường nào cắt qua nó.",
+      "2": "Writing cao nhất ở 4 trong 5 năm, nên không dùng “never”.",
+      "3": "“remaining” nghĩa là “còn lại”: the remaining clubs."
      },
      "fix": false
     },
@@ -676,8 +689,8 @@ const QUIZ = {
      "acc": [
       "Overall, there was an increase in the number of students in all three clubs."
      ],
-     "why": "Pattern 1: all groups have the same trend. Overall, there was an increase in …",
-     "tip": "Use “was” for past data, and “in” after “an increase”.",
+     "why": "Pattern 1: tất cả các nhóm có cùng xu hướng. Viết: Overall, there was an increase in …",
+     "tip": "Số liệu quá khứ dùng “was”, và sau “an increase” dùng “in”.",
      "comma": false
     },
     {
@@ -693,11 +706,11 @@ const QUIZ = {
       "Overall, there was a decrease in the figure for coal, while the opposite was true for the remaining sources."
      ],
      "a": 1,
-     "why": "Pattern 3: one group stays the same and the others change. Use “except …, which remained stable, …”.",
+     "why": "Pattern 3: một nhóm giữ nguyên, các nhóm còn lại thay đổi. Dùng “except …, which remained stable, …”.",
      "no": {
-      "0": "Only solar went up.",
-      "2": "No detailed numbers in the overview.",
-      "3": "Coal did not fall. It stayed at 40%."
+      "0": "Chỉ có solar tăng.",
+      "2": "Overview không ghi số liệu chi tiết.",
+      "3": "Coal không giảm, vẫn giữ ở mức 40%."
      },
      "fix": false
     }
@@ -719,11 +732,11 @@ const QUIZ = {
       "Cause and Effect"
      ],
      "a": 3,
-     "why": "“Why …?” asks for causes. “What are the possible results?” asks for effects.",
+     "why": "“Why …?” hỏi nguyên nhân (causes). “What are the possible results?” hỏi kết quả (effects).",
      "no": {
-      "0": "The question does not ask “Do you agree or disagree?”",
-      "1": "The question does not ask you to discuss two views.",
-      "2": "The question asks for results, not solutions."
+      "0": "Đề không hỏi em đồng ý hay không đồng ý.",
+      "1": "Đề không yêu cầu bàn luận hai quan điểm.",
+      "2": "Đề hỏi kết quả, không hỏi giải pháp."
      },
      "fix": false
     },
@@ -740,11 +753,11 @@ const QUIZ = {
       "In conclusion, exam pressure can damage students’ health."
      ],
      "a": 2,
-     "why": "The thesis statement says what the whole essay will do.",
+     "why": "Thesis statement cho biết cả bài viết sẽ nói về điều gì.",
      "no": {
-      "0": "This is the background sentence.",
-      "1": "This is a topic sentence for Body 1.",
-      "3": "This is from the Conclusion."
+      "0": "Đây là câu dẫn vào chủ đề (background).",
+      "1": "Đây là topic sentence của Body 1.",
+      "3": "Đây là câu của phần Conclusion."
      },
      "fix": false
     },
@@ -761,11 +774,11 @@ const QUIZ = {
       "with"
      ],
      "a": 0,
-     "why": "Learn the phrase: be under pressure.",
+     "why": "Học thuộc cụm: be under pressure = chịu áp lực.",
      "no": {
-      "1": "Not “in pressure”.",
-      "2": "Not “on pressure”.",
-      "3": "Not “with pressure”."
+      "1": "Không dùng “in pressure”.",
+      "2": "Không dùng “on pressure”.",
+      "3": "Không dùng “with pressure”."
      },
      "fix": false
     },
@@ -778,8 +791,8 @@ const QUIZ = {
      "acc": [
       "insomnia"
      ],
-     "why": "insomnia = when you cannot sleep well.",
-     "tip": "Check the spelling: in-som-ni-a.",
+     "why": "insomnia = chứng mất ngủ.",
+     "tip": "Kiểm tra lại chính tả: in-som-ni-a.",
      "comma": false
     },
     {
@@ -793,8 +806,8 @@ const QUIZ = {
       "Many teenagers feel anxious because of having too many exams.",
       "Many teenagers feel anxious because of too many exams."
      ],
-     "why": "because + S + V. because of + noun / V-ing.",
-     "tip": "“they have” is S + V, so “because of” is wrong.",
+     "why": "because + S + V. because of + danh từ / V-ing.",
+     "tip": "“they have” là S + V nên không dùng “because of”.",
      "comma": false
     },
     {
@@ -808,8 +821,8 @@ const QUIZ = {
       "A heavy workload can lead to stress.",
       "A heavy workload may lead to stress."
      ],
-     "why": "cause + lead to + effect. “A heavy workload” is singular, so write leads.",
-     "tip": "Do not write “is lead to”, and do not forget “to”.",
+     "why": "Nguyên nhân + lead to + kết quả. “A heavy workload” là số ít nên viết leads.",
+     "tip": "Không viết “is lead to”, và đừng quên “to”.",
      "comma": false
     }
    ]
@@ -830,11 +843,11 @@ const QUIZ = {
       "solutions to those causes"
      ],
      "a": 3,
-     "why": "Body 1 = causes. Body 2 = solutions. Each solution should fix one of the causes.",
+     "why": "Body 1 = nguyên nhân, Body 2 = giải pháp. Mỗi giải pháp nên giải quyết một nguyên nhân.",
      "no": {
-      "0": "The summary goes in the Conclusion.",
-      "1": "All causes go in Body 1.",
-      "2": "The background goes in the Introduction."
+      "0": "Phần tóm tắt nằm ở Conclusion.",
+      "1": "Các nguyên nhân nằm hết ở Body 1.",
+      "2": "Câu dẫn vào chủ đề nằm ở Introduction."
      },
      "fix": false
     },
@@ -851,11 +864,11 @@ const QUIZ = {
       "expectation"
      ],
      "a": 1,
-     "why": "an influx of tourists = many tourists arriving at the same time.",
+     "why": "an influx of tourists = lượng lớn khách du lịch đến cùng một lúc.",
      "no": {
-      "0": "erosion = when soil or rock slowly disappears.",
-      "2": "effect = a result of something.",
-      "3": "expectation = what people hope will happen."
+      "0": "erosion = sự xói mòn đất đá.",
+      "2": "effect = ảnh hưởng, kết quả.",
+      "3": "expectation = sự kỳ vọng."
      },
      "fix": false
     },
@@ -868,8 +881,8 @@ const QUIZ = {
      "acc": [
       "enforce"
      ],
-     "why": "enforce rules = make people follow the rules.",
-     "tip": "Do not add -s after “should”.",
+     "why": "enforce rules = bắt mọi người tuân theo quy định.",
+     "tip": "Sau “should” dùng động từ nguyên mẫu, không thêm -s.",
      "comma": false
     },
     {
@@ -885,11 +898,11 @@ const QUIZ = {
       "causes"
      ],
      "a": 2,
-     "why": "effect + is caused by + cause.",
+     "why": "Kết quả + is caused by + nguyên nhân.",
      "no": {
-      "0": "The passive needs V3: caused.",
-      "1": "because + S + V, but “rubbish from tourists” is a noun phrase.",
-      "3": "“is causes” has two verbs."
+      "0": "Câu bị động cần V3: caused.",
+      "1": "because + S + V, nhưng “rubbish from tourists” là cụm danh từ.",
+      "3": "“is causes” có hai động từ."
      },
      "fix": false
     },
@@ -903,7 +916,7 @@ const QUIZ = {
       "built"
      ],
      "why": "can be + V3/ed: can be built.",
-     "tip": "Do not write “can be build”.",
+     "tip": "Không viết “can be build”.",
      "comma": false
     },
     {
@@ -915,8 +928,8 @@ const QUIZ = {
      "acc": [
       "One solution is to limit the number of visitors each day."
      ],
-     "why": "One solution is to + V.",
-     "tip": "Do not write “One solution is limit”.",
+     "why": "One solution is to + V nguyên mẫu.",
+     "tip": "Không viết “One solution is limit”.",
      "comma": false
     }
    ]

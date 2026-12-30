@@ -14,6 +14,15 @@ async function refresh() {
 }
 const alertBox = m => { const b = $('#msg'); if (b) b.textContent = m; };
 async function act(a, d) { try { const r = await call(a, d); await refresh(); return r; } catch (e) { alertBox(say(e)); } }
+// Bấm 2 lần mới xoá
+const twice = (b, f) => { const label = b.textContent; let armed = false; b.onclick = () => { if (armed) return f(); armed = true; b.textContent = 'Bấm lần nữa để xoá'; setTimeout(() => { armed = false; if (!b.disabled) b.textContent = label; }, 4000); }; };
+// Xoá kết quả: bỏ học sinh cũ rồi thêm lại đúng tên đó, nên bắt đầu lại từ 0 lần
+async function clearResults(classId, s, b) {
+  if (b.disabled) return;
+  b.disabled = true; b.textContent = 'Đang xoá…'; let gone = false;
+  try { await call('remove', { kind: 'student', id: s.id }); gone = true; await call('addStudents', { classId, names: [s.name] }); await refresh(); }
+  catch (e) { const m = say(e); await refresh(); alertBox(gone ? `Đã xoá kết quả nhưng chưa thêm lại được tên “${s.name}”. Vào tab “Lớp và học sinh” để thêm lại tên này.` : m); }
+}
 function draw() {
   const c = data.classes.find(c => c.id === cid), T = [['results', 'Kết quả'], ['classes', 'Lớp và học sinh'], ['settings', 'Yêu cầu']];
   app.innerHTML = `<div class="row tabs" style="margin-bottom:16px">${T.map(([k, n]) => `<button data-t="${k}" aria-pressed="${tab === k}">${n}</button>`).join('')}<span style="flex:1"></span><button class="small" id="re">↻ Tải lại</button><button class="small" id="outb">Thoát</button></div><p id="msg" class="err" role="alert"></p>
@@ -31,10 +40,11 @@ function vResults(c) {
   $('#v').innerHTML = `<div class="card"><p>Yêu cầu: làm ít nhất <b>${s.minAttempts}</b> lần, ${s.mode === 'each' ? `có ${s.minAttempts} lần` : 'có ít nhất 1 lần'} đạt từ <b>${s.passScore}/40</b>. Đã hoàn thành: <b>${c.students.filter(x => x.summary.complete).length}/${c.students.length}</b> học sinh.</p>
   <div class="scroll"><table><thead><tr><th>Học sinh</th><th>Trạng thái</th><th>Số lần làm</th><th>Lần đạt</th><th>Cao nhất</th><th>Tổng thời gian</th><th></th></tr></thead><tbody>${c.students.map(x => {
     const d = x.attempts.filter(a => a.status === 'done'), y = x.summary;
-    return `<tr><td><b>${esc(x.name)}</b></td><td><span class="tag ${y.complete ? 'ok' : d.length ? '' : 'no'}">${y.complete ? '✓ Hoàn thành' : d.length ? 'Chưa đủ' : x.attempts.length ? 'Đang làm dở' : 'Chưa làm'}</span></td><td>${d.length}</td><td>${y.passed}</td><td>${d.length ? y.best + '/40' : '–'}</td><td>${d.length ? mmss(d.reduce((t, a) => t + a.seconds, 0)) : '–'}</td><td>${x.attempts.length ? `<button class="small" data-s="${esc(x.id)}" aria-expanded="${!!open[x.id]}">${open[x.id] ? 'Ẩn' : 'Xem từng lần'}</button>` : ''}</td></tr>` +
+    return `<tr><td><b>${esc(x.name)}</b></td><td><span class="tag ${y.complete ? 'ok' : d.length ? '' : 'no'}">${y.complete ? '✓ Hoàn thành' : d.length ? 'Cần làm lại' : x.attempts.length ? 'Đang làm dở' : 'Chưa làm'}</span></td><td>${d.length}</td><td>${y.passed}</td><td>${d.length ? y.best + '/40' : '–'}</td><td>${d.length ? mmss(d.reduce((t, a) => t + a.seconds, 0)) : '–'}</td><td>${x.attempts.length ? `<button class="small" data-s="${esc(x.id)}" aria-expanded="${!!open[x.id]}">${open[x.id] ? 'Ẩn' : 'Xem từng lần'}</button> <button class="small" data-x="${esc(x.id)}">Xoá kết quả</button>` : ''}</td></tr>` +
     (open[x.id] ? `<tr><td colspan="7"><table><tr><th>Lần</th><th>Bắt đầu</th><th>Số câu đúng</th><th>Thời gian làm</th><th>Câu sai</th><th></th></tr>${x.attempts.map((a, i) => `<tr><td>${i + 1}</td><td>${when(a.startedAt)}</td>${a.status === 'done' ? `<td><b>${a.score}/40</b></td><td>${mmss(a.seconds)}</td><td>${a.wrong.join(', ') || 'Không có'}</td><td>${a.wrong.length ? `<button class="small" data-a="${esc(a.id)}" data-w="${a.wrong.join(' ')}">Bài làm</button>` : ''}</td>` : '<td colspan="4" class="muted">Chưa làm xong</td>'}</tr>`).join('')}</table><div id="ans-${esc(x.id)}"></div></td></tr>` : ''); }).join('')}</tbody></table></div></div>
   ${top.length ? `<div class="card"><h3>Câu lớp hay sai nhất</h3><ul>${top.map(([q, k]) => `<li><b>Câu ${q}</b> (sai ${k}/${n} lượt): ${esc(qs[q - 1].q.split('\n').slice(-1)[0])}</li>`).join('')}</ul></div>` : ''}`;
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { open[b.dataset.s] = !open[b.dataset.s]; draw(); });
+  app.querySelectorAll('[data-x]').forEach(b => twice(b, () => clearResults(c.id, c.students.find(x => x.id === b.dataset.x), b)));
   app.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
     const box = b.closest('td[colspan]').querySelector('[id^=ans-]');
     try { const r = await call('answers', { attemptId: b.dataset.a }); box.innerHTML = '<ul>' + b.dataset.w.split(' ').map(w => { const q = qs[w - 1]; return `<li><b>Câu ${w}</b>: trả lời “${esc(r.answers[w - 1] || '')}” → đáp án “${esc(q.k === 'M' ? q.o[q.a] : q.acc[0])}”</li>`; }).join('') + '</ul>'; } catch (e) { alertBox(say(e)); }
@@ -49,7 +59,6 @@ function vClasses(c) {
   if (!c) return;
   $('#as').onsubmit = e => { e.preventDefault(); act('addStudents', { classId: c.id, names: $('#sn').value.split('\n') }); };
   $('#rc').onclick = () => { $('#edit').innerHTML = `<form class="row" style="margin-top:12px"><input aria-label="Tên mới" value="${esc(c.name)}" maxlength="60" style="max-width:300px"><button class="go">Lưu</button></form>`; $('#edit form').onsubmit = e => { e.preventDefault(); act('saveClass', { id: c.id, name: $('#edit input').value }); }; };
-  const twice = (b, f) => { let armed = false; b.onclick = () => { if (armed) return f(); armed = true; b.textContent = 'Bấm lần nữa để xoá'; setTimeout(() => { armed = false; b.textContent = 'Xoá'; }, 4000); }; };
   twice($('#dc'), () => act('remove', { kind: 'class', id: c.id }));
   app.querySelectorAll('[data-d]').forEach(b => twice(b, () => act('remove', { kind: 'student', id: b.dataset.d })));
   app.querySelectorAll('[data-n]').forEach(i => i.onchange = () => act('renameStudent', { id: i.dataset.n, name: i.value }));
