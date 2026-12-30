@@ -61,6 +61,16 @@ function pickHero(id, then) {
   draw(); scrollTo(0, 0);
 }
 
+// Nhân vật chạy tới chỗ mới rồi đứng lại
+function runTo(w, pos, ms) {
+  const id = heroOf(run.studentId), img = w && w.querySelector('img'); if (!img) return;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; if (calm) ms = 0;
+  w.style.transitionDuration = ms + 'ms'; if (ms) { img.src = heroSrc(id, 'run'); w.classList.add('running'); }
+  w.getBoundingClientRect(); Object.assign(w.style, pos);
+  setTimeout(() => { if (w.isConnected) { w.classList.remove('running'); img.src = heroSrc(id); } }, ms);
+}
+const preload = id => ['', 'run', 'win'].forEach(p => { if (id) new Image().src = heroSrc(id, p); });
+
 // ---- Bản đồ ----
 function mapView() {
   tick(); playing = false; $('#who').textContent = run.name;
@@ -73,7 +83,7 @@ function mapView() {
   <div class="card mission"><div><b class="part">Round ${now + 1}: ${esc(QUIZ.parts[now].title)}</b><h2>${LANDS[now].land}</h2><p>${LANDS[now].go}</p></div><button class="go play" id="play">${inR ? `Continue (${inR}/${PER})` : 'Play ▶'}</button></div>
   <ol class="rounds">${QUIZ.parts.map((p, k) => `<li class="${k < d ? 'done' : k === now ? 'now' : ''}"><span class="bd">${k < d ? LANDS[k].badge : k === now ? '▶' : '🔒'}</span><span><b>Round ${k + 1}: ${esc(p.title)}</b><br><small>${LANDS[k].land} · ${PER} questions</small></span><span class="rs">${k < d ? `${got(run, k)}/${PER} ${starText(stars(got(run, k)))}` : ''}</span></li>`).join('')}</ol>
   <p class="muted" lang="vi">Em có thể nghỉ giữa các round. Bài đang làm được lưu trên máy này, lần sau mở lại rồi bấm Continue. Kết quả gửi cho cô khi em xong cả 5 round.</p>`;
-  const w = app.querySelector('.walker'); if (!inR && now) setTimeout(() => { w.style.left = SPOT[now][0] + '%'; w.style.top = SPOT[now][1] + '%'; }, 350);
+  preload(heroOf(run.studentId)); const w = app.querySelector('.walker'); if (!inR && now) setTimeout(() => { if (w.isConnected) runTo(w, { left: SPOT[now][0] + '%', top: SPOT[now][1] + '%' }, 1800); }, 400);
   $('#play').onclick = () => { SFX.pick(); quiz(); }; $('#chh').onclick = () => pickHero(run.studentId, mapView);
   scrollTo(0, 0);
 }
@@ -82,14 +92,14 @@ function mapView() {
 const trail = i => { const k = Math.floor(i / PER), j = i % PER; return `<div class="trail" style="--k:${k * 25}%"><span class="land">${LANDS[k].land}</span><div class="road">${Array.from({ length: PER }, (_, x) => { const v = run.ok[k * PER + x]; return `<i class="${v === undefined ? x === j ? 'cur' : '' : v ? 'y' : 'n'}">${v === undefined ? x + 1 : v ? '🪙' : '·'}</i>`; }).join('')}<div class="walker" style="left:${j * 10 + 5}%">${heroImg(heroOf(run.studentId))}</div></div></div>`; };
 function trailMark(i, ok, fresh) {
   const e = app.querySelectorAll('.road i')[i % PER], w = app.querySelector('.road .walker'); if (!e) return;
-  e.className = ok ? 'y' : 'n'; e.textContent = ok ? '🪙' : '·'; if (fresh) { w.classList.add(ok ? 'jump' : 'shake'); SFX[ok ? 'ok' : 'no'](); }
+  e.className = ok ? 'y' : 'n'; e.textContent = ok ? '🪙' : '·'; if (fresh) { w.classList.remove('running'); w.querySelector('img').src = heroSrc(heroOf(run.studentId)); w.classList.add(ok ? 'jump' : 'shake'); SFX[ok ? 'ok' : 'no'](); }
 }
 
 // ---- Qua round ----
 const CHEER = ['Chặng này hơi khó. Em xem lại worksheet nhé, cố lên!', 'Em đi được một chặng rồi. Đọc kỹ ghi chú để lần sau tốt hơn nhé!', 'Tốt lắm! Em sắp chinh phục được chặng này rồi.', 'Xuất sắc! Em đã làm chủ chặng này!'];
 function roundEnd(k) {
   tick(); playing = false; const n = got(run, k), s = stars(n); SFX.win();
-  app.innerHTML = `<div class="card win mid"><p class="part">Round ${k + 1}: ${esc(QUIZ.parts[k].title)}</p><h1>${LANDS[k].land} complete!</h1><div class="winrow">${heroImg(heroOf(run.studentId), 'xl')}<div><div class="medal">${LANDS[k].badge}</div><b>${LANDS[k].item}</b></div></div>
+  app.innerHTML = `<div class="card win mid"><p class="part">Round ${k + 1}: ${esc(QUIZ.parts[k].title)}</p><h1>${LANDS[k].land} complete!</h1><div class="winrow">${heroImg(heroOf(run.studentId), 'xl', 'win')}<div><div class="medal">${LANDS[k].badge}</div><b>${LANDS[k].item}</b></div></div>
   <div class="bigst">${starText(s)}</div><p class="score">🪙 <b>${n}/${PER}</b></p><p lang="vi">${CHEER[s]}</p><div class="row ctr"><button class="go" id="nx">Next: Round ${k + 2} ▶</button><button id="rest">Take a break</button></div><p class="muted">${k + 1} of 5 rounds done</p></div>`;
   $('#nx').onclick = mapView; $('#rest').onclick = home; scrollTo(0, 0); $('#nx').focus({ preventScroll: true });
 }

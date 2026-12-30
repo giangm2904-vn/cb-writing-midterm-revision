@@ -57,3 +57,5 @@ table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--li
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(max-width:700px){.pick{grid-template-columns:1fr}.pv{position:static;padding:12px}.pv .hero,.pv .qm{height:130px}.qm{font-size:80px;line-height:130px}.hs{grid-template-columns:repeat(3,1fr)}.res>.hero{height:150px;max-width:90px}.res{gap:12px}.hc .hero{height:104px}.world{border-width:3px}.p1{stroke-width:60}.p2{stroke-width:46}}
 @media(max-width:700px){.trail{background-size:230% auto}.pv{order:2;position:sticky;bottom:0;top:auto;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left}.pv .hero,.pv .qm{height:70px;width:52px;flex:none}.qm{font-size:52px;line-height:70px;text-align:center}.pv h2,.pv p{display:none}.pv .go{flex:1}}
+.walker.running .hero{animation:bob .3s infinite alternate}@keyframes bob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-7px) rotate(3deg)}}.road .walker{transition-property:left;transition-timing-function:linear}
+.winrow .hero{height:270px}

@@ -79,7 +79,7 @@ function begin(cid, sid) {
   save('run', run); api('start', { attemptId: run.attemptId, studentId: s.id, total: NQ }).catch(() => {});
   mapView();
 }
-function quiz() {
+function quiz(moved) {
   const i = run.i, q = QS[i], checked = run.ok.length > i, rn = Math.floor(i / PER); tick(); playing = true; $('#who').textContent = run.name;
   const [first, ...rest] = q.q.split('\n');
   const text = esc(q.q).replace(/\b([a-z])((?: _)+)/g, m => m.replace(/ /g, '\u00a0'));
@@ -88,6 +88,7 @@ function quiz() {
     ? `<div class="opts" role="group" aria-labelledby="q">${run.order[i].map((o, k) => `<button type="button" class="opt" data-o="${o}" aria-pressed="false"><b>${'ABCD'[k]}</b><span>${esc(q.o[o])}</span></button>`).join('')}</div>`
     : `<${q.k === 'S' ? 'textarea rows="2"' : 'input'} id="a" aria-labelledby="q" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" placeholder="Type your answer">${q.k === 'S' ? '</textarea>' : ''}`}
   <div id="note" aria-live="polite"></div><div class="row" style="margin-top:16px"><button class="go" id="btn" disabled>Check</button></div></form></div>`;
+  if (moved) { const w = app.querySelector('.road .walker'), to = w.style.left; w.style.left = parseFloat(to) - 10 + '%'; runTo(w, { left: to }, 900); }
   let pick = null; const btn = $('#btn'), a = $('#a');
   app.querySelectorAll('.opt').forEach(b => b.onclick = () => { pick = +b.dataset.o; app.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b)); btn.disabled = false; });
   if (a) { a.oninput = () => { btn.disabled = !a.value.trim(); }; a.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (!btn.disabled) btn.click(); } }; if (!checked) a.focus({ preventScroll: true }); }
@@ -116,7 +117,7 @@ function reveal(q, v, ok) {
   const b = $('#btn'); b.disabled = false; b.textContent = run.i === QS.length - 1 ? 'See my result' : run.i % PER === PER - 1 ? 'Finish the round' : 'Next'; b.focus({ preventScroll: true });
   $('#note').scrollIntoView({ block: 'nearest' });
 }
-function next() { if (run.i < QS.length - 1) { run.i++; save('run', run); run.i % PER ? quiz() : roundEnd(run.i / PER - 1); } else finish(); }
+function next() { if (run.i < QS.length - 1) { run.i++; save('run', run); run.i % PER ? quiz(true) : roundEnd(run.i / PER - 1); } else finish(); }
 async function finish() {
   tick(); playing = false; run.over = true; const r = run, hh = heroOf(r.studentId); save('run', null); SFX.win();
   const wrong = QS.filter((q, i) => !r.ok[i]).map(q => q.n), score = NQ - wrong.length;
@@ -124,7 +125,7 @@ async function finish() {
   const by = {}; QS.forEach((q, i) => { if (!r.ok[i]) (by[q.src] = by[q.src] || []).push(q.n); });
   const todo = Object.entries(by).map(([k, n]) => `<li><b>Em cần xem lại ${esc(QUIZ.review[k])}</b><br>Sai: ${n.map(place).join(', ')}</li>`).join('');
   const parts = QUIZ.parts.map((p, k) => `<tr><td>${LANDS[k].badge} Round ${k + 1}: ${esc(p.title)}</td><td><b>${got(r, k)}/${PER}</b></td><td>${starText(stars(got(r, k)))}</td></tr>`).join('');
-  app.innerHTML = `<div class="card res">${heroImg(hh, 'xl')}<div><p class="part">Adventure complete!</p><h2>${esc(r.name)}</h2><div class="big">${score}/${NQ}</div><p>Time: <b>${mmss(r.ms / 1000)}</b></p><div id="sent" aria-live="polite"><p>Saving your result…</p></div>${dueBox(((roster.classes.find(c => c.students.some(s => s.id === r.studentId)) || {}).due))}<div class="row"><button class="go" id="back" onclick="home()">Back to start</button></div></div></div>
+  app.innerHTML = `<div class="card res">${heroImg(hh, 'xl', 'win')}<div><p class="part">Adventure complete!</p><h2>${esc(r.name)}</h2><div class="big">${score}/${NQ}</div><p>Time: <b>${mmss(r.ms / 1000)}</b></p><div id="sent" aria-live="polite"><p>Saving your result…</p></div>${dueBox(((roster.classes.find(c => c.students.some(s => s.id === r.studentId)) || {}).due))}<div class="row"><button class="go" id="back" onclick="home()">Back to start</button></div></div></div>
   ${todo ? `<div class="card" lang="vi"><h2>📖 Cần ôn lại trước khi làm lần sau</h2><ul>${todo}</ul></div>` : ''}<div class="card"><h2>Your 5 rounds</h2><table>${parts}</table></div>
   ${wrong.length ? `<div class="card"><h2>Review your mistakes</h2>${QS.map((q, i) => r.ok[i] ? '' : `<details><summary><b>Round ${Math.floor(i / PER) + 1}, question ${i % PER + 1}</b></summary>${q.chart ? chartSVG(QUIZ.charts[q.chart]) : ''}<p class="q">${esc(q.q)}</p><p>Your answer: <b>${esc(ansText(q, r.ans[i]))}</b></p><div class="note no">${explain(q, r.ans[i], false)}</div></details>`).join('')}</div>` : ''}`;
   scrollTo(0, 0);
