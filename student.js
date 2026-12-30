@@ -38,14 +38,14 @@ const rule = s => `Do the test at least ${s.minAttempts} times. Get ${s.passScor
 
 async function home() {
   run = null; $('#who').textContent = ''; app.innerHTML = '<p>Loading…</p>';
-  try { roster = await api('roster'); } catch (e) { app.innerHTML = `<div class="card"><p class="err">Cannot connect. Check your internet.</p><button class="go" onclick="home()">Try again</button></div>`; return; }
+  try { roster = await api('roster'); roster.classes.forEach(readDue); } catch (e) { app.innerHTML = `<div class="card"><p class="err">Cannot connect. Check your internet.</p><button class="go" onclick="home()">Try again</button></div>`; return; }
   flush();
   const last = load('last') || {};
   app.innerHTML = `<h1>Ready to review?</h1><div class="card"><p>40 questions about Task 1 and Task 2. ${rule(roster.settings)}</p>
-  <label for="cls">Your class</label><select id="cls"><option value="">Choose your class</option>${roster.classes.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
+  <div id="due"></div><label for="cls">Your class</label><select id="cls"><option value="">Choose your class</option>${roster.classes.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
   <label for="stu">Your name</label><select id="stu" disabled></select><div id="info" aria-live="polite"></div></div>`;
   const cls = $('#cls'), stu = $('#stu');
-  const fill = () => { const c = roster.classes.find(c => c.id === cls.value); stu.disabled = !c; stu.innerHTML = '<option value="">Choose your name</option>' + (c ? c.students.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('') : ''); info(); };
+  const fill = () => { const c = roster.classes.find(c => c.id === cls.value); $('#due').innerHTML = dueBox(c && c.due); stu.disabled = !c; stu.innerHTML = '<option value="">Choose your name</option>' + (c ? c.students.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('') : ''); info(); };
   cls.onchange = fill; stu.onchange = info;
   if (roster.classes.some(c => c.id === last.c)) cls.value = last.c;
   fill();
@@ -125,7 +125,7 @@ async function finish() {
   const by = {}; QS.forEach((q, i) => { if (!r.ok[i]) (by[q.src] = by[q.src] || []).push(q.n); });
   const todo = Object.entries(by).map(([k, n]) => `<li><b>Em cần xem lại ${esc(QUIZ.review[k])}</b><br>Sai câu ${n.join(', ')}</li>`).join('');
   const parts = QUIZ.parts.map(p => `<tr><td>${esc(p.title)}</td><td><b>${p.qs.filter(q => !wrong.includes(q.n)).length}/${p.qs.length}</b></td></tr>`).join('');
-  app.innerHTML = `<div class="card"><h2>${esc(r.name)}</h2><div class="big">${score}/40</div><p>Time: <b>${mmss(r.ms / 1000)}</b></p><div id="sent" aria-live="polite"><p>Saving your result…</p></div><div class="row"><button class="go" id="back" onclick="home()">Back to start</button></div></div>
+  app.innerHTML = `<div class="card"><h2>${esc(r.name)}</h2><div class="big">${score}/40</div><p>Time: <b>${mmss(r.ms / 1000)}</b></p><div id="sent" aria-live="polite"><p>Saving your result…</p></div>${dueBox(((roster.classes.find(c => c.students.some(s => s.id === r.studentId)) || {}).due))}<div class="row"><button class="go" id="back" onclick="home()">Back to start</button></div></div>
   ${todo ? `<div class="card" lang="vi"><h2>📖 Cần ôn lại trước khi làm lần sau</h2><ul>${todo}</ul></div>` : ''}<div class="card"><h2>Your score by part</h2><table>${parts}</table></div>
   ${wrong.length ? `<div class="card"><h2>Review your mistakes</h2>${QS.map((q, i) => r.ok[i] ? '' : `<details><summary><b>Question ${q.n}</b></summary>${q.chart ? chartSVG(QUIZ.charts[q.chart]) : ''}<p class="q">${esc(q.q)}</p><p>Your answer: <b>${esc(ansText(q, r.ans[i]))}</b></p><div class="note no">${explain(q, r.ans[i], false)}</div></details>`).join('')}</div>` : ''}`;
   scrollTo(0, 0);
