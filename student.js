@@ -34,14 +34,14 @@ async function flush() {
 }
 window.addEventListener('online', flush); setInterval(() => { if ((load('queue') || []).length) flush(); }, 20000);
 
-const rule = s => `Do the test at least ${s.minAttempts} times. Get ${s.passScore}/40 or more ${s.mode === 'each' ? `in ${s.minAttempts} of your attempts` : 'at least once'}.`;
+const rule = s => `Do the test at least ${s.minAttempts} times. Get ${s.passScore}/${NQ} or more ${s.mode === 'each' ? `in ${s.minAttempts} of your attempts` : 'at least once'}.`;
 
 async function home() {
   run = null; $('#who').textContent = ''; app.innerHTML = '<p>Loading…</p>';
   try { roster = await api('roster'); roster.classes.forEach(readDue); } catch (e) { app.innerHTML = `<div class="card"><p class="err">Cannot connect. Check your internet.</p><button class="go" onclick="home()">Try again</button></div>`; return; }
   flush();
   const last = load('last') || {};
-  app.innerHTML = `<h1>Ready to review?</h1><div class="card"><p>40 questions about Task 1 and Task 2. ${rule(roster.settings)}</p>
+  app.innerHTML = `<h1>Ready to review?</h1><div class="card"><p>${NQ} questions about Task 1 and Task 2. ${rule(roster.settings)}</p>
   <div id="due"></div><label for="cls">Your class</label><select id="cls"><option value="">Choose your class</option>${roster.classes.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
   <label for="stu">Your name</label><select id="stu" disabled></select><div id="info" aria-live="polite"></div></div>`;
   const cls = $('#cls'), stu = $('#stu');
@@ -56,7 +56,7 @@ async function info() {
   save('last', { c: $('#cls').value, s: id }); box.innerHTML = '<p>Loading…</p>';
   let me; try { await flush(); me = await api('me', { studentId: id }); } catch (e) { box.innerHTML = '<p class="err">Cannot load your results. Choose your name again.</p>'; return; }
   if (!$('#stu') || $('#stu').value !== id) return;
-  const old = load('run'), open = old && old.studentId === id && !old.over;
+  const old = load('run'), open = old && old.studentId === id && !old.over && old.order.length === NQ;
   box.innerHTML = `<p style="margin-top:18px">${status(me)}</p>${redo(me)}${history(me.attempts)}<div class="row" style="margin-top:16px">
   ${open ? `<button class="go" id="cont">Continue (question ${old.i + 1})</button><button id="new">Start again</button>` : `<button class="go" id="new">${me.summary.attempts && !me.summary.complete ? 'Làm lại bài' : 'Start the test'}</button>`}</div>`;
   if (open) $('#cont').onclick = () => { run = old; quiz(); };
@@ -68,10 +68,10 @@ const left = m => { const s = m.settings, y = m.summary; return Math.max(1, s.mi
 const redo = (m, score) => {
   if (m.summary.complete || !m.summary.attempts) return '';
   const s = m.settings, low = score !== undefined && score < s.passScore;
-  const need = s.mode === 'each' ? `Em cần thêm ${left(m)} lần đạt từ ${s.passScore}/40 câu.` : `Em cần làm thêm ít nhất ${left(m)} lần${m.summary.passed ? '' : ` và đạt từ ${s.passScore}/40 câu`}.`;
-  return `<div class="must" lang="vi"><b>${low ? `Lần này em được ${score}/40, chưa đạt ${s.passScore}/40. Em phải làm lại bài.` : 'Em chưa hoàn thành. Em phải làm lại bài.'}</b><br>${need}</div>`;
+  const need = s.mode === 'each' ? `Em cần thêm ${left(m)} lần đạt từ ${s.passScore}/${NQ} câu.` : `Em cần làm thêm ít nhất ${left(m)} lần${m.summary.passed ? '' : ` và đạt từ ${s.passScore}/${NQ} câu`}.`;
+  return `<div class="must" lang="vi"><b>${low ? `Lần này em được ${score}/${NQ}, chưa đạt ${s.passScore}/${NQ}. Em phải làm lại bài.` : 'Em chưa hoàn thành. Em phải làm lại bài.'}</b><br>${need}</div>`;
 };
-const history = a => a.length ? `<div class="scroll"><table><tr><th>Attempt</th><th>Date</th><th>Score</th><th>Time</th></tr>${a.map((x, i) => `<tr><td>${i + 1}</td><td>${new Date(x.finishedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</td><td><b>${x.score}/40</b></td><td>${mmss(x.seconds)}</td></tr>`).join('')}</table></div>` : '';
+const history = a => a.length ? `<div class="scroll"><table><tr><th>Attempt</th><th>Date</th><th>Score</th><th>Time</th></tr>${a.map((x, i) => `<tr><td>${i + 1}</td><td>${new Date(x.finishedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</td><td><b>${x.score}/${x.total}</b></td><td>${mmss(x.seconds)}</td></tr>`).join('')}</table></div>` : '';
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 function begin() {
@@ -84,7 +84,7 @@ function quiz() {
   const i = run.i, q = QS[i], checked = run.ok.length > i; tick(); $('#who').textContent = run.name;
   const [first, ...rest] = q.q.split('\n');
   const text = esc(q.q).replace(/\b([a-z])((?: _)+)/g, m => m.replace(/ /g, '\u00a0'));
-  app.innerHTML = `<div class="row"><span class="part">${esc(q.part)}</span><span style="flex:1"></span><span id="clock">⏱ ${mmss(run.ms / 1000)}</span><b>${i + 1}/40</b></div><div class="bar" style="margin:8px 0 16px"><i style="width:${(i + 1) / 40 * 100}%"></i></div>
+  app.innerHTML = `<div class="row"><span class="part">${esc(q.part)}</span><span style="flex:1"></span><span id="clock">⏱ ${mmss(run.ms / 1000)}</span><b>${i + 1}/${NQ}</b></div><div class="bar" style="margin:8px 0 16px"><i style="width:${(i + 1) / NQ * 100}%"></i></div>
   <div class="card">${q.chart ? chartSVG(QUIZ.charts[q.chart]) : ''}<p class="q" id="q">${text}</p><form id="f">${q.k === 'M'
     ? `<div class="opts" role="group" aria-labelledby="q">${run.order[i].map((o, k) => `<button type="button" class="opt" data-o="${o}" aria-pressed="false"><b>${'ABCD'[k]}</b><span>${esc(q.o[o])}</span></button>`).join('')}</div>`
     : `<${q.k === 'S' ? 'textarea rows="2"' : 'input'} id="a" aria-labelledby="q" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" placeholder="Type your answer">${q.k === 'S' ? '</textarea>' : ''}`}
@@ -120,12 +120,12 @@ function reveal(q, v, ok) {
 function next() { if (run.i < QS.length - 1) { run.i++; save('run', run); quiz(); } else finish(); }
 async function finish() {
   tick(); run.over = true; const r = run; save('run', null);
-  const wrong = QS.filter((q, i) => !r.ok[i]).map(q => q.n), score = 40 - wrong.length;
+  const wrong = QS.filter((q, i) => !r.ok[i]).map(q => q.n), score = NQ - wrong.length;
   save('queue', (load('queue') || []).concat({ attemptId: r.attemptId, studentId: r.studentId, seconds: Math.round(r.ms / 1000), wrong, answers: QS.map((q, i) => ansText(q, r.ans[i])) }));
   const by = {}; QS.forEach((q, i) => { if (!r.ok[i]) (by[q.src] = by[q.src] || []).push(q.n); });
   const todo = Object.entries(by).map(([k, n]) => `<li><b>Em cần xem lại ${esc(QUIZ.review[k])}</b><br>Sai câu ${n.join(', ')}</li>`).join('');
   const parts = QUIZ.parts.map(p => `<tr><td>${esc(p.title)}</td><td><b>${p.qs.filter(q => !wrong.includes(q.n)).length}/${p.qs.length}</b></td></tr>`).join('');
-  app.innerHTML = `<div class="card"><h2>${esc(r.name)}</h2><div class="big">${score}/40</div><p>Time: <b>${mmss(r.ms / 1000)}</b></p><div id="sent" aria-live="polite"><p>Saving your result…</p></div>${dueBox(((roster.classes.find(c => c.students.some(s => s.id === r.studentId)) || {}).due))}<div class="row"><button class="go" id="back" onclick="home()">Back to start</button></div></div>
+  app.innerHTML = `<div class="card"><h2>${esc(r.name)}</h2><div class="big">${score}/${NQ}</div><p>Time: <b>${mmss(r.ms / 1000)}</b></p><div id="sent" aria-live="polite"><p>Saving your result…</p></div>${dueBox(((roster.classes.find(c => c.students.some(s => s.id === r.studentId)) || {}).due))}<div class="row"><button class="go" id="back" onclick="home()">Back to start</button></div></div>
   ${todo ? `<div class="card" lang="vi"><h2>📖 Cần ôn lại trước khi làm lần sau</h2><ul>${todo}</ul></div>` : ''}<div class="card"><h2>Your score by part</h2><table>${parts}</table></div>
   ${wrong.length ? `<div class="card"><h2>Review your mistakes</h2>${QS.map((q, i) => r.ok[i] ? '' : `<details><summary><b>Question ${q.n}</b></summary>${q.chart ? chartSVG(QUIZ.charts[q.chart]) : ''}<p class="q">${esc(q.q)}</p><p>Your answer: <b>${esc(ansText(q, r.ans[i]))}</b></p><div class="note no">${explain(q, r.ans[i], false)}</div></details>`).join('')}</div>` : ''}`;
   scrollTo(0, 0);

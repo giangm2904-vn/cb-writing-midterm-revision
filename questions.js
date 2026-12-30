@@ -1,6 +1,7 @@
 // Nội dung câu hỏi, đáp án và ghi chú. Sửa chữ trong dấu ngoặc kép là được.
 const QUIZ = {
  "review": {
+  "Process": "Processes worksheet (Unit 13)",
   "Format": "phần format bài thi IELTS Writing (câu 1–8)",
   "Dynamic 01": "Dynamic 01 worksheet",
   "Dynamic 02": "Dynamic 02 worksheet",
@@ -931,6 +932,192 @@ const QUIZ = {
      "why": "One solution is to + V nguyên mẫu.",
      "tip": "Không viết “One solution is limit”.",
      "comma": false
+    }
+   ]
+  },
+  {
+   "title": "Task 1: Processes",
+   "qs": [
+    {
+     "n": 41,
+     "k": "M",
+     "src": "Process",
+     "chart": null,
+     "q": "The stages of making ice cream: mix → pasteurise → add flavour → freeze and whip → pack → store\nWhich overview is the best?",
+     "o": [
+      "Overall, the process has six key stages, begins with mixing the ingredients and ends with storing the ice cream.",
+      "Overall, the process has six key stages, beginning with mixing the ingredients and ending with storing the ice cream.",
+      "Overall, the ingredients are mixed, and the mix is heated to 70°C for 20 seconds.",
+      "Overall, there was an increase in the amount of ice cream."
+     ],
+     "a": 1,
+     "why": "Overview của process: số bước + bước đầu + bước cuối. Dùng beginning with + V-ing … and ending with + V-ing.",
+     "no": {
+      "0": "Lỗi nhiều động từ chính: has … begins … ends. Phải đổi thành beginning, ending.",
+      "2": "Overview không ghi số liệu chi tiết (70°C, 20 seconds).",
+      "3": "Câu này tả xu hướng của biểu đồ, không tả một quy trình."
+     },
+     "fix": false
+    },
+    {
+     "n": 42,
+     "k": "M",
+     "src": "Process",
+     "chart": null,
+     "q": "In the first stage, sugar, cream and milk ______ together in a big vat.",
+     "o": [
+      "mix",
+      "is mixed",
+      "are mixed",
+      "were mixed"
+     ],
+     "a": 2,
+     "why": "Process do con người làm: dùng bị động hiện tại đơn, is/are + V3. “Sugar, cream and milk” là số nhiều nên dùng are.",
+     "no": {
+      "0": "Nguyên liệu không tự trộn được, nên cần câu bị động.",
+      "1": "Chủ ngữ số nhiều nên dùng “are”, không dùng “is”.",
+      "3": "Tả quy trình thì dùng thì hiện tại, không dùng quá khứ."
+     },
+     "fix": false
+    },
+    {
+     "n": 43,
+     "k": "W",
+     "src": "Process",
+     "chart": null,
+     "q": "Write the correct form of the verb.\nAfter being ______ (freeze), the ice cream is packed into boxes.",
+     "acc": [
+      "frozen"
+     ],
+     "why": "After being + V3: After being frozen. freeze → froze → frozen.",
+     "tip": "Không có từ “freezed”. “froze” là quá khứ đơn, không phải V3.",
+     "comma": false
+    },
+    {
+     "n": 44,
+     "k": "S",
+     "src": "Process",
+     "chart": null,
+     "q": "Rewrite the sentence in the passive. Start with “The mix”.\nThey heat the mix to kill bacteria.",
+     "acc": [
+      "The mix is heated to kill bacteria.",
+      "The mix is heated to kill any bacteria.",
+      "The mix is heated to kill the bacteria.",
+      "The mix is heated in order to kill bacteria."
+     ],
+     "why": "Câu bị động: the mix (số ít) + is + V3 (heated). to + V chỉ mục đích: to kill bacteria.",
+     "tip": "Bỏ “They”, và đừng quên “is”.",
+     "comma": false
+    },
+    {
+     "n": 45,
+     "k": "M",
+     "src": "Process",
+     "chart": null,
+     "q": "“The diagram shows the process of making bread.”\nWhich introduction is the best?",
+     "o": [
+      "The diagram illustrates how bread is made.",
+      "The diagram illustrates how is bread made.",
+      "The diagram illustrate how bread is made.",
+      "The diagram illustrates how bread makes."
+     ],
+     "a": 0,
+     "why": "Paraphrase đề bài: shows → illustrates; the process of making bread → how bread is made.",
+     "no": {
+      "1": "Sau “how” ở giữa câu không đảo ngữ: how bread is made.",
+      "2": "“The diagram” là số ít nên viết illustrates (có -s).",
+      "3": "Bánh mì không tự làm ra được, nên cần bị động: is made."
+     },
+     "fix": false
+    },
+    {
+     "n": 46,
+     "k": "M",
+     "src": "Process",
+     "chart": null,
+     "q": "Which process is natural, not man-made?",
+     "o": [
+      "making bread",
+      "recycling cans",
+      "making clothes from plastic bottles",
+      "the life cycle of a salmon"
+     ],
+     "a": 3,
+     "why": "Vòng đời cá hồi là quy trình tự nhiên. Quy trình này thường dùng câu chủ động (hatch, grow).",
+     "no": {
+      "0": "Con người làm bánh mì, nên đây là man-made.",
+      "1": "Con người và máy móc tái chế lon, nên đây là man-made.",
+      "2": "Con người và máy móc làm quần áo, nên đây là man-made."
+     },
+     "fix": false
+    },
+    {
+     "n": 47,
+     "k": "W",
+     "src": "Process",
+     "chart": null,
+     "q": "Write ONE word (7 letters).\nThe mix is whipped to p _ _ _ _ _ _ ice crystals from forming. (= stop something from happening)",
+     "acc": [
+      "prevent"
+     ],
+     "why": "prevent + something + from + V-ing = ngăn điều gì xảy ra. Sau “to” dùng động từ nguyên mẫu.",
+     "tip": "Kiểm tra lại chính tả: pre-vent.",
+     "comma": false
+    },
+    {
+     "n": 48,
+     "k": "M",
+     "src": "Process",
+     "chart": null,
+     "q": "The dough ______ twice before it is baked.",
+     "o": [
+      "kneads",
+      "is kneaded",
+      "is knead",
+      "is kneading"
+     ],
+     "a": 1,
+     "why": "Bột được người nhào nên dùng bị động: is + V3 (kneaded).",
+     "no": {
+      "0": "Bột không tự nhào được, nên cần câu bị động.",
+      "2": "Thiếu -ed. V3 của knead là kneaded.",
+      "3": "“is kneading” là chủ động: bột đang nhào một thứ khác."
+     },
+     "fix": false
+    },
+    {
+     "n": 49,
+     "k": "S",
+     "src": "Process",
+     "chart": null,
+     "q": "Correct ONE mistake. Rewrite the whole sentence.\nFinally, the boxes is stored in a freezer.",
+     "acc": [
+      "Finally, the boxes are stored in a freezer."
+     ],
+     "why": "“The boxes” là số nhiều nên dùng are stored.",
+     "tip": "Đừng quên -d ở “stored”.",
+     "comma": false
+    },
+    {
+     "n": 50,
+     "k": "M",
+     "src": "Process",
+     "chart": null,
+     "q": "This is the LAST stage of making bread.\n______, the loaves are baked in an oven at 200°C.",
+     "o": [
+      "Finally",
+      "First of all",
+      "In the second stage",
+      "At the same time"
+     ],
+     "a": 0,
+     "why": "Finally dùng cho bước cuối cùng.",
+     "no": {
+      "1": "“First of all” dùng cho bước đầu tiên.",
+      "2": "“In the second stage” dùng cho bước thứ hai.",
+      "3": "“At the same time” dùng khi hai việc xảy ra cùng lúc."
+     },
+     "fix": false
     }
    ]
   }
