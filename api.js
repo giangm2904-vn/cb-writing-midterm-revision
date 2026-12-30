@@ -1,12 +1,16 @@
 // ===== CORE: logic dùng chung cho Google Apps Script và chế độ DEMO =====
 // store: all(table) -> [{id,...}], put(table, obj), get(key), set(key, value)
-const TOTAL = 40;
-const DEFAULTS = { minAttempts: 2, passScore: 35, mode: 'each' };
+const MAXQ = 200;
+const DEFAULTS = { minAttempts: 2, passScore: 42, mode: 'each', v: 2 };
 function newId_() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 function clean_(s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
 function int_(v, lo, hi) { v = Math.round(Number(v)); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo; }
 function fail_(code) { const e = new Error(code); e.code = code; throw e; }
-function settings_(store) { return Object.assign({}, DEFAULTS, JSON.parse(store.get('settings') || '{}')); }
+function settings_(store) {
+  const s = JSON.parse(store.get('settings') || '{}');
+  if (s.passScore && s.v !== 2) s.passScore += 7; // bản cũ lưu 35/40, nay là 42/50
+  return Object.assign({}, DEFAULTS, s, { v: 2 });
+}
 function live_(store, table) { return store.all(table).filter(function (x) { return String(x.active) === '1'; }); }
 function done_(a) { return a.status === 'done'; }
 function summary_(list, st) {
@@ -17,7 +21,7 @@ function summary_(list, st) {
 }
 function publicAttempt_(a) {
   return { id: a.id, status: a.status, startedAt: a.startedAt, finishedAt: a.finishedAt, seconds: Number(a.seconds) || 0,
-    score: Number(a.score) || 0, wrong: String(a.wrong || '').split(' ').filter(String).map(Number) };
+    score: Number(a.score) || 0, total: Number(a.total) || 40, wrong: String(a.wrong || '').split(' ').filter(String).map(Number) };
 }
 function student_(store, id) {
   const s = live_(store, 'Students').filter(function (x) { return x.id === id; })[0];
@@ -30,7 +34,7 @@ function handle(req, store, checkPassword) {
   if (act === 'roster') {
     const st = live_(store, 'Students');
     return { settings: settings_(store), classes: live_(store, 'Classes').map(function (c) {
-      return { id: c.id, name: String(c.name), students: st.filter(function (s) { return s.classId === c.id; }).map(function (s) { return { id: s.id, name: String(s.name) }; }) };
+      return { id: c.id, name: String(c.name), students: st.filter(function (s) { return s.classId === c.id; }).map(function (s) { return { id: s.id, name: String(s.name), hero: s.hero || '' }; }) };
     }) };
   }
   if (act === 'me') {
@@ -39,21 +43,29 @@ function handle(req, store, checkPassword) {
     const mine = store.all('Attempts').filter(function (a) { return a.studentId === req.studentId; });
     return { settings: st, summary: summary_(mine, st), attempts: mine.filter(done_).map(publicAttempt_) };
   }
+  if (act === 'hero') { // mỗi nhân vật chỉ một bạn trong lớp được chọn; share = 1 khi lớp đông hơn số nhân vật
+    const hero = String(req.hero), me = student_(store, req.studentId).s;
+    if (!/^[a-z-]{1,20}$/.test(hero)) fail_('BAD_REQUEST');
+    if (!req.share && live_(store, 'Students').some(function (s) { return s.classId === me.classId && s.id !== me.id && s.hero === hero; })) fail_('HERO_TAKEN');
+    if (me.hero !== hero) { me.hero = hero; store.put('Students', me); }
+    return { hero: hero };
+  }
   if (act === 'start' || act === 'submit') {
+    const total = req.total ? int_(req.total, 1, MAXQ) : 40;
     if (!/^[a-z0-9-]{8,60}$/.test(String(req.attemptId))) fail_('BAD_REQUEST');
     const who = student_(store, req.studentId);
     const old = store.all('Attempts').filter(function (a) { return a.id === req.attemptId; })[0];
     if (old && old.studentId !== req.studentId) fail_('BAD_REQUEST');
     if (old && (done_(old) || act === 'start')) return { ok: true };
     const row = old || { id: req.attemptId, studentId: who.s.id, className: String(who.c.name), studentName: String(who.s.name),
-      startedAt: now, finishedAt: '', seconds: '', score: '', total: TOTAL, wrong: '', answers: '', status: 'doing' };
+      startedAt: now, finishedAt: '', seconds: '', score: '', total: total, wrong: '', answers: '', status: 'doing' };
     if (act === 'submit') {
       const seen = {};
       const wrong = (Array.isArray(req.wrong) ? req.wrong : fail_('BAD_REQUEST')).map(Number).filter(function (n) {
-        return n >= 1 && n <= TOTAL && n % 1 === 0 && !seen[n] && (seen[n] = 1); });
-      const ans = (Array.isArray(req.answers) ? req.answers : []).slice(0, TOTAL).map(function (x) { return clean_(x, 300); });
+        return n >= 1 && n <= total && n % 1 === 0 && !seen[n] && (seen[n] = 1); });
+      const ans = (Array.isArray(req.answers) ? req.answers : []).slice(0, total).map(function (x) { return clean_(x, 300); });
       row.finishedAt = now; row.seconds = int_(req.seconds, 0, 86400); row.wrong = wrong.join(' ');
-      row.score = TOTAL - wrong.length; row.answers = JSON.stringify(ans); row.status = 'done';
+      row.total = total; row.score = total - wrong.length; row.answers = JSON.stringify(ans); row.status = 'done';
     }
     store.put('Attempts', row);
     return { ok: true };
@@ -66,7 +78,7 @@ function handle(req, store, checkPassword) {
     return { settings: st, classes: cl.map(function (c) {
       return { id: c.id, name: String(c.name), students: live_(store, 'Students').filter(function (s) { return s.classId === c.id; }).map(function (s) {
         const mine = byStudent[s.id] || [];
-        return { id: s.id, name: String(s.name), summary: summary_(mine, st), attempts: mine.map(publicAttempt_) };
+        return { id: s.id, name: String(s.name), hero: s.hero || '', summary: summary_(mine, st), attempts: mine.map(publicAttempt_) };
       }) };
     }) };
   }
@@ -104,7 +116,7 @@ function handle(req, store, checkPassword) {
     return { ok: true };
   }
   if (act === 'saveSettings') {
-    store.set('settings', JSON.stringify({ minAttempts: int_(req.minAttempts, 1, 20), passScore: int_(req.passScore, 1, TOTAL), mode: req.mode === 'best' ? 'best' : 'each' }));
+    store.set('settings', JSON.stringify({ minAttempts: int_(req.minAttempts, 1, 20), passScore: int_(req.passScore, 1, MAXQ), mode: req.mode === 'best' ? 'best' : 'each', v: 2 }));
     return { settings: settings_(store) };
   }
   fail_('BAD_REQUEST');
