@@ -1,7 +1,7 @@
 // Bài "IELTS Format Revision": câu hỏi, đáp án và ghi chú. Sửa chữ trong dấu ngoặc kép là được.
 // k: 'M' = chọn đáp án (a = số thứ tự đáp án đúng, đếm từ 0), 'W' = điền từ (acc = các đáp án được chấp nhận).
 const FORMAT_LESSON = {
-  id: 'fmt', title: 'IELTS Format Revision', icon: '🧭', about: 'What is in each IELTS test, and how to avoid losing easy marks.',
+  id: 'fmt', level: 'all', title: 'IELTS Format Revision', icon: '🧭', about: 'What is in each IELTS test, and how to avoid losing easy marks.',
   minAttempts: 2, passScore: 12,
   review: { L: 'phần Listening trong slide IELTS Format', R: 'phần Reading trong slide IELTS Format', W: 'phần Writing trong slide IELTS Format', S: 'phần Speaking trong slide IELTS Format' },
   lands: [

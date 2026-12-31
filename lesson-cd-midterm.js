@@ -5,7 +5,7 @@ const CD_LESSON = (() => {
   const T = k => (src, chart, q, acc, why, tip) => ({ k, src, chart, q, acc: [].concat(acc), why, tip });
   const W = T('W'), S = T('S'), N = 0;
   return {
-    id: 'cdm', title: 'CD Writing Midterm Revision', icon: '📝', about: 'Units 1, 2, 3, 4 and 6: comparing data, benefits, problems and advertising.',
+    id: 'cdm', level: 'cd', title: 'CD Writing Midterm Revision', icon: '📝', about: 'Units 1, 2, 3, 4 and 6: comparing data, benefits, problems and advertising.',
     minAttempts: 2, passScore: 42,
     review: { U1: 'Writing Unit 1 worksheet', U2: 'Writing Unit 2 worksheet', U3: 'Writing Unit 3 worksheet', U4: 'Writing Unit 4 worksheet', U6: 'Writing Unit 6 worksheet' },
     lands: [

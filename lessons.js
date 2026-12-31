@@ -1,7 +1,10 @@
 // DANH SÁCH BÀI. Muốn thêm bài mới: tạo file câu hỏi như lesson-ielts-format.js, thêm vào index.html + teacher.html, rồi thêm tên vào LESSONS.
 // id: chữ thường và số, không đổi sau khi đã có học sinh làm. Mỗi bài tối đa 5 round.
+// level: folder của bài (pre, cd, cb, ms, pl; 'all' = có trong mọi folder).
+const FOLDERS = [['pre', 'PRE-IELTS', /^pre/i], ['cd', 'CONDO', /^(cd|condo)/i], ['cb', 'CABIN', /^(cb|cabin)/i], ['ms', 'MANSION', /^(ms|mansion)/i], ['pl', 'PALACE', /^(pl|palace)/i]];
+const folderOf = className => (FOLDERS.find(f => f[2].test(className.trim())) || [''])[0]; // lớp vào folder theo chữ đầu của tên lớp
 const LESSONS = [
-  Object.assign(QUIZ, { id: 'mid', title: 'CB Writing Midterm Revision', icon: '✍️', about: 'Trends, cause and effect, problems and solutions, processes.', minAttempts: 2, passScore: 42, lands: [
+  Object.assign(QUIZ, { id: 'mid', level: 'cb', title: 'CB Writing Midterm Revision', icon: '✍️', about: 'Trends, cause and effect, problems and solutions, processes.', minAttempts: 2, passScore: 42, lands: [
     { spot: 0, land: 'Golden Peaks', badge: '🏔️', item: 'Peak Badge', go: 'Climb the mountain. Watch the numbers go up and down!' },
     { spot: 1, land: 'Twin Bridges', badge: '🌉', item: 'Bridge Badge', go: 'Cross the valley. Build strong sentences like strong bridges!' },
     { spot: 2, land: 'Storm Forest', badge: '💎', item: 'Crystal Badge', go: 'Find out what causes the storm, and what happens next!' },

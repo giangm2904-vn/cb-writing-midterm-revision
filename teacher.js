@@ -1,5 +1,5 @@
 const app = $('#app'); $('#demo').hidden = !DEMO;
-let pw = sessionStorage.getItem('wmr-pw') || '', data = null, tab = 'give', cid = '', lid = '', open = {};
+let pw = sessionStorage.getItem('wmr-pw') || '', data = null, tab = 'give', cid = '', lid = '', fol = '', sheet = null, open = {};
 const MSG = { BAD_PASSWORD: 'Sai mật khẩu.', SET_PASSWORD: 'Mật khẩu trong Google Apps Script chưa đổi hoặc ngắn hơn 8 ký tự.', TOO_MANY: 'Nhập sai quá nhiều lần. Đợi 5 phút rồi thử lại.', NETWORK: 'Không kết nối được. Kiểm tra mạng hoặc link Apps Script.', DUPLICATE: 'Tên lớp này đã có.', EMPTY: 'Chưa nhập tên.' };
 const call = (a, d) => api(a, Object.assign({ password: pw }, d));
 const when = t => new Date(t).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
@@ -31,7 +31,7 @@ async function many(f, done) { let m = done || ''; try { await f(); } catch (e) 
 function draw() {
   const c = data.classes.find(c => c.id === cid), T = [['give', 'Giao bài'], ['results', 'Kết quả'], ['classes', 'Lớp và học sinh']];
   app.innerHTML = `<div class="row tabs" style="margin-bottom:16px">${T.map(([k, n]) => `<button data-t="${k}" aria-pressed="${tab === k}">${n}</button>`).join('')}<span style="flex:1"></span><button class="small" id="re">↻ Tải lại</button><button class="small" id="outb">Thoát</button></div><p id="msg" class="err" role="alert"></p>
-  ${tab !== 'give' && data.classes.length ? `<label for="c">Lớp</label><select id="c" style="max-width:360px;margin-bottom:16px">${data.classes.map(x => `<option value="${esc(x.id)}" ${x.id === cid ? 'selected' : ''}>${esc(x.name)} (${x.students.length})</option>`).join('')}</select>` : ''}<div id="v"></div>`;
+  ${tab !== 'give' && data.classes.length ? `<label for="c">Lớp</label><select id="c" style="max-width:360px;margin-bottom:16px">${[...FOLDERS, ['', 'LỚP KHÁC']].map(([f, n]) => { const o = data.classes.filter(x => folderOf(x.name) === f); return o.length ? `<optgroup label="${n}">${o.map(x => `<option value="${esc(x.id)}" ${x.id === cid ? 'selected' : ''}>${esc(x.name)} (${x.students.length})</option>`).join('')}</optgroup>` : ''; }).join('')}</select>` : ''}<div id="v"></div>`;
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
   $('#re').onclick = refresh; $('#outb').onclick = () => { pw = ''; data = null; sessionStorage.removeItem('wmr-pw'); login(); };
   if ($('#c')) $('#c').onchange = e => { cid = e.target.value; draw(); };
@@ -70,32 +70,81 @@ function vResults(c) {
 const right = q => q.k === 'M' ? q.o[q.a] : q.acc[0];
 const taken = (n, id) => data.classes.some(c => c.id !== id && c.name.toLowerCase() === n.trim().toLowerCase());
 function vClasses(c) {
-  $('#v').innerHTML = `<form class="card" id="nc"><h3>Tạo lớp mới</h3><label for="cn">Tên lớp</label><div class="row"><input id="cn" maxlength="35" style="max-width:360px"><button class="go">Tạo lớp</button></div></form>
+  $('#v').innerHTML = `<form class="card" id="nc"><h3>Tạo lớp mới</h3><label for="cn">Tên lớp</label><div class="row"><input id="cn" maxlength="35" style="max-width:360px"><button class="go">Tạo lớp</button></div><p class="muted">Tên lớp bắt đầu bằng PRE, CD, CB, MS hoặc PL thì web tự xếp vào đúng folder.</p></form>
+  <div class="card" id="xl"></div>
   ${c ? `<div class="card"><div class="row"><h3 style="margin:0">${esc(c.name)}</h3><span style="flex:1"></span><button class="small" id="rc">Đổi tên lớp</button><button class="small" id="dc">Xoá lớp</button></div><div id="edit"></div>
   <form id="as"><label for="sn">Thêm học sinh (mỗi dòng một tên)</label><textarea id="sn" rows="5"></textarea><button class="go" style="margin-top:10px">Thêm vào lớp</button></form>
   <table style="margin-top:16px">${c.students.map((s, i) => `<tr><td>${i + 1}</td><td><input aria-label="Tên học sinh ${i + 1}" data-n="${esc(s.id)}" value="${esc(s.name)}" maxlength="60"></td><td><button class="small" data-d="${esc(s.id)}">Xoá</button></td></tr>`).join('')}</table><p class="muted">Sửa tên trong ô rồi bấm ra ngoài để lưu. Lớp hoặc học sinh đã xoá vẫn còn kết quả cũ trong nơi lưu.</p></div>` : ''}`;
   $('#nc').onsubmit = async e => { e.preventDefault(); if (taken($('#cn').value)) return alertBox('Đã có lớp tên này.'); const r = await act('saveClass', { name: $('#cn').value }); if (r) { cid = r.id; draw(); } };
-  if (!c) return;
+  vImport(c); if (!c) return;
   $('#as').onsubmit = e => { e.preventDefault(); act('addStudents', { classId: c.id, names: $('#sn').value.split('\n') }); };
   $('#rc').onclick = () => { $('#edit').innerHTML = `<form class="row" style="margin-top:12px"><input aria-label="Tên mới" value="${esc(c.name)}" maxlength="35" style="max-width:300px"><button class="go">Lưu</button></form>`; $('#edit form').onsubmit = e => { e.preventDefault(); const n = $('#edit input').value; if (!n.trim()) return; if (taken(n, c.id)) return alertBox('Đã có lớp tên này.'); act('saveClass', { id: c.id, name: n.trim() + c.tag }); }; };
   twice($('#dc'), () => many(async () => { await call('remove', { kind: 'class', id: c.id }); for (const j of c.jobs) if (j.row) await call('remove', { kind: 'class', id: j.row }); }));
   app.querySelectorAll('[data-d]').forEach(b => twice(b, () => act('remove', { kind: 'student', id: b.dataset.d })));
   app.querySelectorAll('[data-n]').forEach(i => i.onchange = () => act('renameStudent', { id: i.dataset.n, name: i.value }));
 }
-const jobInputs = (j, L) => `<div class="row"><label>Hạn <input type="date" value="${j.day || ''}"></label><label>lúc <input type="time" value="${j.time || '23:59'}"></label></div>
-  <div class="row" style="margin-top:9px"><label>Làm ít nhất <input type="number" data-k="min" min="1" max="20" value="${j.minAttempts}" required> lần</label><label>đúng từ <input type="number" data-k="pass" min="1" max="${L.total}" value="${j.passScore}" required>/${L.total} câu</label><select aria-label="Cách tính đạt" data-k="mode"><option value="each">lần nào cũng phải đạt</option><option value="best" ${j.mode === 'best' ? 'selected' : ''}>chỉ cần 1 lần đạt</option></select></div>`;
+// ---- Nhập lớp và học sinh từ Excel ----
+function vImport(c) {
+  const box = $('#xl');
+  if (!sheet) {
+    box.innerHTML = `<h3>Nhập từ file Excel</h3><p>File cần có cột <b>Họ và tên</b> và cột <b>Lớp</b>. Một file có thể có nhiều lớp. <a href="mau-danh-sach.xlsx" download>Tải file mẫu</a></p><label class="drop" for="xf">📄 Chọn file .xlsx hoặc .csv<input type="file" id="xf" accept=".xlsx,.csv,.xlsm"></label><p id="xe" class="err" role="alert"></p>`;
+    $('#xf').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return; $('#xe').textContent = '';
+      try { const g = await RosterFile.open(f); if (!g.length) throw Error('NONE'); sheet = { file: f.name, groups: g.map(x => ({ ...x, cls: x.cls || (g.length === 1 && c ? c.name : '') })) }; vImport(c); }
+      catch (x) { e.target.value = ''; $('#xe').textContent = x.message === 'XLS' ? 'Đây là file Excel đời cũ (.xls) hoặc file có mật khẩu. Mở file, chọn Save As, lưu thành .xlsx rồi chọn lại.' : x.message === 'NONE' ? 'Không tìm thấy tên học sinh nào trong file. Đặt tiêu đề cột là “Họ và tên” rồi thử lại.' : 'Không đọc được file này. Lưu lại thành .xlsx rồi thử lại.'; }
+    };
+    return;
+  }
+  box.innerHTML = `<h3>Kiểm tra trước khi nhập</h3><p class="muted">${esc(sheet.file)}. Sửa tên lớp hoặc tên học sinh ngay trong ô nếu cần. Chưa có gì được lưu.</p><form><div class="grps">${sheet.groups.map((g, i) => `<fieldset data-g="${i}"><label>Lớp <input data-gc value="${esc(g.cls)}" maxlength="35" required></label><small></small><textarea rows="${Math.min(14, g.names.length + 1)}" aria-label="Học sinh">${esc(g.names.join('\n'))}</textarea>${g.dup.length ? `<p class="err">Trùng tên trong lớp: ${esc(g.dup.join(', '))}. Nếu là hai bạn khác nhau, thêm chữ để phân biệt, ví dụ “${esc(g.dup[0])} (B)”.</p>` : ''}<button type="button" class="small" data-gx>Bỏ lớp này</button></fieldset>`).join('')}</div><div class="row" style="margin-top:14px"><button class="go" id="xo"></button><button type="button" id="xc">Huỷ</button></div></form>`;
+  const read = () => [...box.querySelectorAll('[data-g]')].map(e => ({ e, cls: e.querySelector('[data-gc]').value.trim(), names: e.querySelector('textarea').value.split('\n').map(x => x.trim()).filter(Boolean) }));
+  const count = () => { const all = read(); all.forEach(g => { const old = data.classes.find(c => c.name.toLowerCase() === g.cls.toLowerCase()), f = FOLDERS.find(f => f[0] === folderOf(g.cls)), have = old ? old.students.map(s => s.name.toLowerCase()) : [], n = g.names.filter(x => !have.includes(x.toLowerCase())).length; g.e.querySelector('small').textContent = !g.cls ? 'Điền tên lớp' : `${old ? `Lớp đã có, thêm ${n} học sinh mới` : `Lớp mới, ${g.names.length} học sinh`}. Folder: ${f ? f[1] : 'Lớp khác'}`; }); $('#xo').textContent = `Nhập ${all.reduce((n, g) => n + g.names.length, 0)} học sinh vào ${all.length} lớp`; $('#xo').disabled = !all.length; };
+  box.oninput = count; count();
+  box.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => { b.closest('fieldset').remove(); count(); });
+  $('#xc').onclick = () => { sheet = null; vImport(c); };
+  box.querySelector('form').onsubmit = async e => {
+    e.preventDefault(); const all = read(), b = $('#xo'), total = all.reduce((n, g) => n + g.names.length, 0); let done = 0, added = 0; sheet.groups = all.map(g => ({ cls: g.cls, names: g.names, dup: [] }));
+    box.querySelectorAll('input,textarea,button').forEach(x => x.disabled = true);
+    let bad = ''; const ids = {}; data.classes.forEach(c => ids[c.name.toLowerCase()] = c.id);
+    try {
+      for (const g of all) {
+        const k = g.cls.toLowerCase(); if (!ids[k]) ids[k] = (await call('saveClass', { name: g.cls })).id; cid = ids[k];
+        for (let i = 0; i < g.names.length; i += 10) { // từng nhóm nhỏ để không bị quá giờ; thêm lại tên đã có thì không bị trùng
+          const d = { classId: ids[k], names: g.names.slice(i, i + 10) }; b.textContent = `Đang nhập ${done}/${total}…`;
+          let r; try { r = await call('addStudents', d); } catch (x) { if (x.code !== 'NETWORK') throw x; r = await call('addStudents', d); }
+          added += r.added; done += d.names.length;
+        }
+      }
+      sheet = null;
+    } catch (x) { bad = `${say(x)} Mới nhập được ${done}/${total} học sinh. Bấm Nhập lần nữa để làm tiếp, tên đã có sẽ không bị trùng.`; }
+    await refresh(); alertBox(bad || `✓ Đã thêm ${added} học sinh vào ${all.length} lớp.${added < total ? ` ${total - added} tên đã có sẵn nên được bỏ qua.` : ''}`); if (!bad) $('#msg').classList.add('good');
+  };
+}
+// ---- Giao bài ----
+const dueInputs = j => `<div class="row"><label>Hạn <input type="date" value="${j.day || ''}"></label><label>lúc <input type="time" value="${j.time || '23:59'}"></label></div>`;
+const needInputs = (j, L) => `<div class="row" style="margin-top:9px"><label>Làm ít nhất <input type="number" data-k="min" min="1" max="20" value="${j.minAttempts}" required> lần</label><label>đúng từ <input type="number" data-k="pass" min="1" max="${L.total}" value="${j.passScore}" required>/${L.total} câu</label><select aria-label="Cách tính đạt" data-k="mode"><option value="each">lần nào cũng phải đạt</option><option value="best" ${j.mode === 'best' ? 'selected' : ''}>chỉ cần 1 lần đạt</option></select></div>`;
 const readJob = (f, lesson) => { const v = s => f.querySelector(s).value, day = v('[type=date]'); return { lesson, day, time: day ? v('[type=time]') || '23:59' : '', minAttempts: +v('[data-k=min]'), passScore: +v('[data-k=pass]'), mode: v('[data-k=mode]') }; };
+const inFolder = f => LESSONS.filter(L => L.level === f || L.level === 'all');
 function vGive() {
-  if (!data.classes.length) { $('#v').innerHTML = '<div class="card">Chưa có lớp nào. Vào tab “Lớp và học sinh” để tạo lớp.</div>'; return; }
-  $('#v').innerHTML = `<form class="card" id="gv"><h3>Giao bài</h3><div class="give"><div><label for="gc">Lớp</label><select id="gc"><option value="">Chọn lớp</option>${data.classes.length > 1 ? '<option value="*">Tất cả các lớp</option>' : ''}${data.classes.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></div>
-  <div><label for="gl">Bài</label><select id="gl"><option value="">Chọn bài</option>${LESSONS.map(L => `<option value="${L.id}">${esc(L.title)} (${L.total} câu)</option>`).join('')}</select></div></div><div id="gj" class="job" hidden></div><button class="go" id="gb" disabled>Giao bài</button></form>
-  <div class="card"><h3>Bài đang giao</h3><p class="muted">Giờ Việt Nam. Quá hạn học sinh vẫn làm được, nhưng bài sẽ có nhãn “Nộp muộn”. Để trống ngày nếu không cần deadline.</p>${data.classes.map(c => `<h3 style="margin-top:20px">${esc(c.name)}</h3>${c.jobs.map(j => { const L = lessonOf(j.lesson); return `<form class="job" data-c="${esc(c.id)}" data-j="${j.lesson}"><h4>${L.icon} ${esc(L.title)}</h4>${jobInputs(j, L)}<div class="row" style="margin-top:10px"><button class="go">Lưu</button><button type="button" class="small" data-off>Bỏ giao bài</button></div>${dueBox(j.due)}</form>`; }).join('') || '<p class="muted">Chưa giao bài nào.</p>'}`).join('')}</div>
-  <div class="card"><h3>Xem câu hỏi và đáp án</h3>${LESSONS.map(L => `<details><summary><b>${L.icon} ${esc(L.title)}</b></summary>${L.parts.map((p, k) => `<h4>Round ${k + 1}: ${esc(p.title)}</h4><ol start="${L.starts[k] + 1}">${p.qs.map(q => `<li><span style="white-space:pre-line">${esc(q.q)}</span><br><b>→ ${esc(right(q))}</b></li>`).join('')}</ol>`).join('')}</details>`).join('')}</div>`;
-  const gc = $('#gc'), gl = $('#gl'), gj = $('#gj'), pickL = () => { const L = lessonOf(gl.value); gj.hidden = !L; if (L) gj.innerHTML = jobInputs(needOf(L.id), L); if (L) gj.querySelector('[type=date]').required = true; check(); }, check = () => { $('#gb').disabled = !gc.value || !gl.value; };
-  gl.onchange = pickL; gc.onchange = check;
-  $('#gv').onsubmit = e => {
-    e.preventDefault(); const j = readJob(gj, gl.value), to = data.classes.filter(c => gc.value === '*' || c.id === gc.value), b = $('#gb'); b.disabled = true; b.textContent = 'Đang giao…';
-    many(async () => { for (const c of to) await saveJob(c, j); }, `✓ Đã giao “${lessonOf(j.lesson).title}” cho ${to.length > 1 ? to.length + ' lớp' : to[0].name}.`);
+  const cur = fol || data.classes.map(c => folderOf(c.name)).filter(Boolean)[0] || 'cd';
+  const F = FOLDERS.find(f => f[0] === cur), list = inFolder(cur), mine = data.classes.filter(c => folderOf(c.name) === cur), other = data.classes.filter(c => folderOf(c.name) !== cur), shown = mine.concat(data.classes.filter(c => !folderOf(c.name)));
+  const tick1 = c => `<label class="ck"><input type="checkbox" name="gc" value="${esc(c.id)}"> <span>${esc(c.name)} <small>(${c.students.length})</small><small data-had></small></span></label>`;
+  $('#v').innerHTML = `<div class="folders" role="group" aria-label="Folder">${FOLDERS.map(([f, n]) => `<button type="button" data-f="${f}" aria-pressed="${f === cur}"><span aria-hidden="true">${f === cur ? '📂' : '📁'}</span><b>${n}</b><small>${inFolder(f).length} bài, ${data.classes.filter(c => folderOf(c.name) === f).length} lớp</small></button>`).join('')}</div>
+  <form class="card" id="gv"><h3>1. Chọn bài trong folder ${F[1]}</h3><div class="ls">${list.map(L => `<div class="lc"><label class="ck"><input type="radio" name="gl" value="${L.id}"> <span><b>${L.icon} ${esc(L.title)}</b><br><small>${L.total} câu, ${L.parts.length} round${L.level === 'all' ? ', dùng cho mọi lớp' : ''}</small></span></label><details><summary>Xem câu hỏi và đáp án</summary>${L.parts.map((p, k) => `<h4>Round ${k + 1}: ${esc(p.title)}</h4><ol start="${L.starts[k] + 1}">${p.qs.map(q => `<li><span style="white-space:pre-line">${esc(q.q)}</span><br><b>→ ${esc(right(q))}</b></li>`).join('')}</ol>`).join('')}</details></div>`).join('')}</div>
+  <h3>2. Chọn lớp</h3>${data.classes.length ? '' : '<p>Chưa có lớp nào. Vào tab “Lớp và học sinh” để tạo lớp hoặc nhập từ Excel.</p>'}<div class="cks">${mine.length > 1 ? `<label class="ck"><input type="checkbox" id="ga"> <span><b>Tất cả lớp ${F[1]}</b></span></label>` : ''}${mine.map(tick1).join('')}</div>${data.classes.length && !mine.length ? `<p class="muted">Folder này chưa có lớp nào.</p>` : ''}${other.length ? `<details id="go"><summary>Lớp ở folder khác (${other.length})</summary><div class="cks">${other.map(tick1).join('')}</div></details>` : ''}
+  <h3>3. Chọn deadline</h3><div class="job first" id="gj">${dueInputs({})}<details id="gd" hidden><summary></summary><div id="gr"></div></details></div><button class="go" id="gb" disabled>Giao bài</button></form>
+  <div class="card"><h3>Bài đang giao ở folder ${F[1]}</h3><p class="muted">Giờ Việt Nam. Quá hạn học sinh vẫn làm được, nhưng bài sẽ có nhãn “Nộp muộn”.</p>${shown.map(c => `<h4 class="cn">${esc(c.name)}</h4>${c.jobs.map(j => { const L = lessonOf(j.lesson); return `<details class="jd"><summary><b>${L.icon} ${esc(L.title)}</b> <span class="${dueCls(j.due || 9e15)} sm">${j.due ? `${leftText(j.due)}, hạn ${dueText(j.due)}` : 'Không có deadline'}</span> <u>Sửa</u></summary><form class="job first" data-c="${esc(c.id)}" data-j="${j.lesson}">${dueInputs(j)}<p class="muted" style="margin:6px 0 0">Để trống ngày nếu không cần deadline.</p>${needInputs(j, L)}<div class="row" style="margin-top:10px"><button class="go">Lưu</button><button type="button" class="small" data-off>Bỏ giao bài</button></div></form></details>`; }).join('') || '<p class="muted">Chưa giao bài nào.</p>'}`).join('') || '<p>Folder này chưa có lớp nào.</p>'}</div>`;
+  app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { fol = b.dataset.f; draw(); });
+  const gv = $('#gv'), date = $('#gj [type=date]'), sel = () => (gv.querySelector('[name=gl]:checked') || {}).value, on = () => data.classes.filter(c => [...gv.querySelectorAll('[name=gc]:checked')].some(x => x.value === c.id)); date.required = true;
+  const sum = () => { const L = lessonOf(sel()), v = k => gv.querySelector(`[data-k=${k}]`).value; if (L) $('#gd summary').textContent = `Yêu cầu: làm ít nhất ${v('min')} lần, đúng từ ${v('pass')}/${L.total} câu, ${v('mode') === 'best' ? 'chỉ cần 1 lần đạt' : 'lần nào cũng phải đạt'}. Bấm để sửa.`; };
+  gv.onchange = e => {
+    if (e.target.name === 'gl') { const L = lessonOf(sel()); $('#gr').innerHTML = needInputs(needOf(L.id), L); $('#gd').hidden = false; gv.querySelectorAll('[name=gc]').forEach(x => x.closest('label').querySelector('[data-had]').textContent = jobOf(data.classes.find(c => c.id === x.value), L.id) ? ' đã giao, chọn để đổi hạn' : ''); }
+    if (e.target.id === 'ga') mine.forEach(c => gv.querySelector(`[name=gc][value="${c.id}"]`).checked = e.target.checked);
+    else if ($('#ga')) $('#ga').checked = mine.every(c => on().includes(c));
+    sum(); const n = on().length; $('#gb').disabled = !sel() || !n; $('#gb').textContent = n > 1 ? `Giao bài cho ${n} lớp` : 'Giao bài';
+  };
+  gv.onsubmit = e => {
+    e.preventDefault(); const j = readJob(gv, sel()), to = on(), b = $('#gb'); b.disabled = true; b.textContent = 'Đang giao…';
+    many(async () => { for (const c of to) await saveJob(c, j); }, `✓ Đã giao “${lessonOf(j.lesson).title}” cho ${to.map(c => c.name).join(', ')}.`).then(() => scrollTo(0, 0));
   };
   app.querySelectorAll('.job[data-c]').forEach(f => {
     const c = data.classes.find(c => c.id === f.dataset.c), old = jobOf(c, f.dataset.j);
