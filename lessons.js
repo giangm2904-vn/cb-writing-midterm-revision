@@ -1,12 +1,13 @@
 // DANH SÁCH BÀI. Muốn thêm bài mới: tạo file câu hỏi như lesson-ielts-format.js, thêm vào index.html + teacher.html, rồi thêm tên vào LESSONS.
 // id: chữ thường và số, không đổi sau khi đã có học sinh làm. Mỗi bài tối đa 5 round.
 const LESSONS = [
-  Object.assign(QUIZ, { id: 'mid', icon: '✍️', about: 'Trends, cause and effect, problems and solutions, processes.', minAttempts: 2, passScore: 42, lands: [
+  Object.assign(QUIZ, { id: 'mid', title: 'CB Writing Midterm Revision', icon: '✍️', about: 'Trends, cause and effect, problems and solutions, processes.', minAttempts: 2, passScore: 42, lands: [
     { spot: 0, land: 'Golden Peaks', badge: '🏔️', item: 'Peak Badge', go: 'Climb the mountain. Watch the numbers go up and down!' },
     { spot: 1, land: 'Twin Bridges', badge: '🌉', item: 'Bridge Badge', go: 'Cross the valley. Build strong sentences like strong bridges!' },
     { spot: 2, land: 'Storm Forest', badge: '💎', item: 'Crystal Badge', go: 'Find out what causes the storm, and what happens next!' },
     { spot: 3, land: 'Lantern Bay', badge: '⛵', item: 'Harbour Badge', go: 'Too many tourists! Help the town find solutions.' },
     { spot: 4, land: 'Ice Cream Factory', badge: '🍦', item: 'Ice Cream Badge', go: 'Follow every step of the process to the finish!' }] }),
+  CD_LESSON,
   FORMAT_LESSON
 ];
 LESSONS.forEach(L => { // thêm số câu, vị trí của từng câu trong round
