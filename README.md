@@ -1,7 +1,8 @@
-# Writing Midterm Revision
+# IELTS Revision: một cổng, nhiều bài
 
 - `index.html`: trang học sinh. `teacher.html`: trang giáo viên (thêm `/teacher.html` vào cuối link).
-- `questions.js`: câu hỏi, đáp án, ghi chú.
+- `lessons.js`: danh sách bài. Mỗi bài có một file câu hỏi: `questions.js` (Writing Midterm), `lesson-ielts-format.js` (IELTS Format).
+- `portal.js`: phần giao bài (lớp nào, bài nào, hạn nào). Lưu trong bảng Classes của Google Sheet, các dòng bắt đầu bằng `»`. Không sửa tay các dòng đó.
 - `config.js`: chỗ dán link lưu kết quả.
 - `google-apps-script/Code.gs`: phần lưu kết quả vào Google Sheet.
 
